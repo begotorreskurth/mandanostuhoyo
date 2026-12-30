@@ -10,6 +10,8 @@ RAIZ = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
 docs = json.load(open(sys.argv[1], encoding='utf-8'))
 if not docs:
     sys.exit('Volcado vacío: no se publica nada.')
+# Direcciones con la redacción corregida para el sitio público (id -> texto). La página interna no cambia.
+DIRS = json.load(open(os.path.join(RAIZ, 'tools', 'direcciones.json'), encoding='utf-8'))
 CLAVES = ['n', 'dir', 'grav', 'estado', 'lat', 'lon', 'ubic', 'repFecha']
 pub = []
 for d in docs:
@@ -17,6 +19,7 @@ for d in docs:
     o = {'id': d['id']}
     for k in CLAVES:
         o[k] = x.get(k)
+    o['dir'] = DIRS.get(d['id'], o['dir'])
     o['fotos'] = [f for f in (x.get('fotos') or []) if '.' in f and os.path.exists(os.path.join(RAIZ, 'fotos', f))]
     pub.append(o)
 pub.sort(key=lambda o: o.get('n') or 0)
